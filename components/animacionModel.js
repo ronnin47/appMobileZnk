@@ -1,5 +1,6 @@
+
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, Vibration, Image, Text } from "react-native";
+import { View, TouchableOpacity, Vibration, Image } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -8,8 +9,7 @@ import Animated, {
   Easing,
   cancelAnimation,
 } from "react-native-reanimated";
-import { Audio } from "expo-av";
-import * as FileSystem from "expo-file-system/legacy";
+import { useAudioPlayer } from "expo-audio";
 
 export const AnimacionModel = ({
   source,
@@ -23,22 +23,24 @@ export const AnimacionModel = ({
   const frame = useSharedValue(0);
 
   const [flip, setFlip] = useState(false);
-  const [sound, setSound] = useState(null);
-const [boost, setBoost] = useState(1);
+  const [boost, setBoost] = useState(1);
   const [frameSize, setFrameSize] = useState({
     width: 0,
     height: 0,
   });
 
-  const [debug, setDebug] = useState(null);
+  const player = useAudioPlayer(
+    require("../assets/accion.mp3"),
+    { volume: 0.1 }
+  );
 
   const rows = Number(filas) || 3;
   const cols = Number(columnas) || 4;
   const frames = rows * cols;
-   const scale = Number(scalesize) || 0.8;
+  const scale = Number(scalesize) || 0.8;
 
-  //const duration = fps ? (1000 / fps) * frames : 8000;
-const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
+  const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
+
   // -------------------------
   // SIZE DEL SPRITE
   // -------------------------
@@ -60,56 +62,14 @@ const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
   }, [uri, cols, rows]);
 
   // -------------------------
-  // DEBUG
-  // -------------------------
-  useEffect(() => {
-    const run = async () => {
-      if (!uri) return;
-
-      const info = await FileSystem.getInfoAsync(uri);
-
-      setDebug({
-        uri,
-        exists: info.exists,
-        size: info.size,
-      });
-    };
-
-    run();
-  }, [uri]);
-
-  // -------------------------
   // AUDIO
   // -------------------------
-  useEffect(() => {
-    let soundObj;
-
-    const loadSound = async () => {
-      try {
-        const { sound } = await Audio.Sound.createAsync(
-          require("../assets/accion.mp3"),
-          { volume: 0.1 }
-        );
-
-        soundObj = sound;
-        setSound(sound);
-      } catch (e) {
-        console.log("Sound error:", e);
-      }
-    };
-
-    loadSound();
-
-    return () => {
-      if (soundObj) soundObj.unloadAsync();
-    };
-  }, []);
-
   const playSound = async () => {
-    if (sound) {
-      try {
-        await sound.replayAsync();
-      } catch (e) {}
+    try {
+      await player.seekTo(0);
+      player.play();
+    } catch (e) {
+      console.log("Sound error:", e);
     }
   };
 
@@ -141,24 +101,19 @@ const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
   // -------------------------
   // INTERACCIÓN
   // -------------------------
- /* const handlePress = () => {
+  const handlePress = () => {
     Vibration.vibrate(120);
     playSound();
     setFlip((p) => !p);
+
+    // boost temporal
+    setBoost(2);
+
+    setTimeout(() => {
+      setBoost(1);
+    }, 2000);
   };
-*/
-  const handlePress = () => {
-  Vibration.vibrate(120);
-  playSound();
-  setFlip((p) => !p);
 
-  // boost temporal
-  setBoost(2);
-
-  setTimeout(() => {
-    setBoost(1);
-  }, 2000);
-};
   // -------------------------
   // FRAME OFFSET
   // -------------------------
@@ -182,12 +137,6 @@ const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
 
   return (
     <View>
-      {debug && (
-        <Text style={{ color: "white", fontSize: 10 }}>
-          size: {debug.size} bytes
-        </Text>
-      )}
-
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <View
           style={{
@@ -196,7 +145,7 @@ const duration = fps ? ((1000 / fps) * frames) / boost : 8000;
             overflow: "hidden",
             backgroundColor: "transparent",
             transform: [
-               { scale: scale },
+              { scale: scale },
               { scaleX: flip ? -1 : 1 },
             ],
           }}

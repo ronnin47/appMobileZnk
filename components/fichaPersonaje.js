@@ -20,7 +20,7 @@ import { TecnicaEspecial } from './tecEpecial';
 import { API_BASE_URL } from './config'; 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tronco } from './tronco';
-import { Audio } from 'expo-av';
+import { useAudioPlayer } from 'expo-audio';
 import { AnimacionModel } from './animacionModel';
 
 // Componente Accordion personalizado
@@ -105,7 +105,7 @@ const check = Array.isArray(favoritos) && pjSeleccionado
   };
 
 
-  const [sound, setSound] = useState(null);
+
 
 //ACA LOS STATES
   const [nombre,setNombre]=useState(p.nombre != null ? String(p.nombre) : '');
@@ -210,6 +210,11 @@ const [coleccionImagenes, setColeccionImagenes] = useState(p.coleccionImagenes |
 const [imagenGrande, setImagenGrande] = useState(null);
 const [imagenGrandeId, setImagenGrandeId] = useState(null);
 
+
+
+const playerExito = useAudioPlayer(require('../assets/no.mp3'));
+const playerSeleccion = useAudioPlayer(require('../assets/seleccionB.mp3'));
+
 useEffect(() => {
   if (p?.coleccionImagenes) {
     setColeccionImagenes(
@@ -223,58 +228,26 @@ useEffect(() => {
 
 
 useEffect(() => {
-  let sonido;
-
-  const cargarSonido = async () => {
-    try {
-      const { sound } = await Audio.Sound.createAsync(
-        require('../assets/seleccionB.mp3'),
-        { volume: 0.1 }
-      );
-
-      sonido = sound;
-      setSound(sound);
-    } catch (error) {
-      console.log("Error cargando sonido:", error);
-    }
-  };
-
-  cargarSonido();
+  playerSeleccion.volume = 0.1;
 
   return () => {
-    if (sonido) {
-      sonido.unloadAsync();
-    }
+    playerSeleccion.pause();
   };
 }, []);
 
 
-const reproducirSonidoSeleccion = async () => {
-  if (sound) {
-    try {
-      await sound.replayAsync();
-    } catch (error) {
-      console.log("Error reproduciendo sonido:", error);
-    }
-  }
+const reproducirSonidoSeleccion = () => {
+  playerSeleccion.volume = 0.1;
+  playerSeleccion.seekTo(0);
+  playerSeleccion.play();
 };
 
 
-const reproducirSonidoExito = async () => {
+const reproducirSonidoExito = () => {
   try {
-    const { sound } = await Audio.Sound.createAsync(
-      require('../assets/no.mp3'),
-      { volume: 0.3 }
-    );
-
-    await sound.playAsync();
-
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if (status.didJustFinish) {
-        sound.unloadAsync(); // 🔥 liberar memoria
-      }
-    });
-
+    playerExito.volume = 0.3;
+    playerExito.seekTo(0);
+    playerExito.play();
   } catch (error) {
     console.log("Error sonido:", error);
   }

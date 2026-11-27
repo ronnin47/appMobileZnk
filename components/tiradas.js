@@ -13,7 +13,7 @@ import { Vibration } from 'react-native';
 import * as Animatable from 'react-native-animatable';
 import { TouchableWithoutFeedback, Keyboard } from 'react-native';
 
-import { Audio } from 'expo-av' 
+import { useAudioPlayer } from 'expo-audio';
 
 
 
@@ -54,7 +54,7 @@ export const Tiradas = ({ pj,ki,setKi,fortaleza,setFortaleza,ken,setKen,
   const { personajes, historialChat, setHistorialChat,savePersonajes,estatus,favoritos,setFavoritos,pjSeleccionado,setPjSeleccionado,nick} = useContext(AuthContext);
   
   const imagenBase = require('../assets/imagenBase.jpeg');
-  const imagenFondoUrl ="https://res.cloudinary.com/dzul1hatw/image/upload/v1773775660/WhatsApp_Image_2026-03-17_at_16.13.54_1_w5quwi.jpg";
+  const imagenFondoUrl ="https://ik.imagekit.io/mb7t05tbw/Fondos/WhatsApp_Image_2026-03-17_at_16.13.54_1_w5quwi.jpg";
   //const p = personajes.find((p) => p.idpersonaje === pj.idpersonaje);
   const p = personajes.find(p => p.idpersonaje === pjSeleccionado);
   
@@ -146,33 +146,18 @@ const personajesFavoritos = useMemo(() => {
     cicatriz,
   ]);
 
+const sonidoSeleccionPlayer = useAudioPlayer(
+  require('../assets/seleccionB.mp3')
+);
 
-  const sonidoSeleccionRef = useRef(null);
-
-useEffect(() => {
-  const cargarSonido = async () => {
-    const { sound } = await Audio.Sound.createAsync(
-      require('../assets/seleccionB.mp3')
-    );
-    sonidoSeleccionRef.current = sound;
-  };
-
-  cargarSonido();
-
-  return () => {
-    sonidoSeleccionRef.current?.unloadAsync();
-  };
-}, []);
-
-
- const reproducirSonidoSeleccion = async () => {
+const reproducirSonidoSeleccion = async () => {
   try {
-    await sonidoSeleccionRef.current?.replayAsync();
+    await sonidoSeleccionPlayer.seekTo(0);
+    sonidoSeleccionPlayer.play();
   } catch (error) {
     console.log("Error reproduciendo sonido:", error);
   }
 };
-
 
 
 //ACA QUEDAMOS CON LA CUESTION DE QUE SI LA VIDA ES MAYOR A 0 ESTA HERIDO, SI ES 0 O MENOR NO LO ESTA, Y SEGUN ESO SE ACTIVA LA ANIMACION DE PULSO ROJO EN EL AVATAR
@@ -795,27 +780,20 @@ const etiquetasLegibles = {
 
 
 
- const sonidoDados = async () => {
+const sonidoDadosPlayer = useAudioPlayer(
+  require('../assets/tirarDados2.mp3')
+);
+
+const sonidoDados = () => {
   setTimeout(async () => {
     try {
-      const { sound } = await Audio.Sound.createAsync(
-        require('../assets/tirarDados2.mp3') // tu archivo local
-      );
-
-      await sound.playAsync(); // reproducir sonido
-
-      // Liberar memoria después de reproducir
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (status.didJustFinish) {
-          sound.unloadAsync();
-        }
-      });
+      await sonidoDadosPlayer.seekTo(0);
+      sonidoDadosPlayer.play();
     } catch (error) {
       console.log('Error al reproducir sonido:', error);
     }
-  }, 1000); // 1000 ms = 1 segundo de retraso
+  }, 1000);
 };
-
 
 
 // dentro del componente, antes del return

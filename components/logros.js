@@ -61,7 +61,7 @@ const [modalEditarVisible, setModalEditarVisible] = useState(false);
 const fadeAnimEditar = useRef(new Animated.Value(0)).current;
 const [imagenLogroEditar, setImagenLogroEditar] = useState(logroSeleccionado?.imagenurl || null);
 
-const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/3c5776803bd188a000c4a709bfa5cc73_f93fra.jpg"; 
+const fondoUrl = "https://ik.imagekit.io/mb7t05tbw/fondoChat.jpg?updatedAt=1795286235228"; 
 
 const seleccionarImagenEditar = async () => {
   const result = await ImagePicker.launchImageLibraryAsync({

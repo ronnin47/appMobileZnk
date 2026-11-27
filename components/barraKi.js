@@ -1,62 +1,47 @@
+
 import React, { useState, useEffect, useContext } from 'react';
-import {View, Text, TextInput, TouchableOpacity,StyleSheet,Pressable} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
 import { AuthContext } from './AuthContext';
 import socket from './socket';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAudioPlayer } from 'expo-audio';
 
-import { Audio } from 'expo-av';
-
-
-
-
-
-export const BarraKi = ({ pj,ki,setKi, kiActual,setKiActual,consumision,setConsumision }) => {
-  const { personajes, savePersonajes,estatus,nick } = useContext(AuthContext);
+export const BarraKi = ({ pj, ki, setKi, kiActual, setKiActual, consumision, setConsumision }) => {
+  const { personajes, savePersonajes, estatus, nick } = useContext(AuthContext);
   const p = personajes.find(p => p.idpersonaje === pj.idpersonaje);
 
-
-
-  
+  // Reproductores de audio
+  const sonidoKi = useAudioPlayer(require('../assets/gastarKi.mp3'));
+  const sonidoCero = useAudioPlayer(require('../assets/cero.mp3'));
 
   const [nombre, setNombre] = useState(p.nombre);
   //este se anulo de aca porque los state estan en el componenete PantallaDeslizable
- // const [ki, setKi] = useState(p.ki != null ? String(p.ki) : '');
+  // const [ki, setKi] = useState(p.ki != null ? String(p.ki) : '');
   const [fortaleza, setFortaleza] = useState(p.fortaleza != null ? String(p.fortaleza) : '');
   //const [kiActual, setKiActual] = useState(p.kiActual != null ? String(p.kiActual) : '');
   const [consumir, setConsumir] = useState("0");
   //const [consumision, setConsumision] = useState(p.consumision != null ? String(p.consumision) : '');
 
-
-
-
   const porcentajeKi = (parseInt(kiActual) / parseInt(ki)) * 100;
 
   const consumirKi = () => {
     const newValue = parseInt(kiActual) - parseInt(consumir);
-    
-        const reproducirSonido = async () => {
-      let sonidoArchivo;
-    
-      if (consumir > 0) {
-        sonidoArchivo = require('../assets/gastarKi.mp3');
-      } else if (consumir < 0) {
-        sonidoArchivo = require('../assets/gastarKi.mp3');
-      } else {
-        sonidoArchivo = require('../assets/cero.mp3');
-      }
-    
-      const { sound } = await Audio.Sound.createAsync(sonidoArchivo);
-      await sound.playAsync();
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (status.didJustFinish) sound.unloadAsync();
-      });
-    };
-    reproducirSonido();
 
+    const reproducirSonido = async () => {
+      if (consumir > 0 || consumir < 0) {
+        await sonidoKi.seekTo(0);
+        sonidoKi.play();
+      } else {
+        await sonidoCero.seekTo(0);
+        sonidoCero.play();
+      }
+    };
+
+    reproducirSonido();
 
     if (!isNaN(newValue) && newValue >= 0) {
       setKiActual(String(newValue));
-    
+
       let message;
       if (parseInt(consumir) > 0) {
         message = `🔷 Consumió ${consumir} p de KI             KI: ${newValue} / ${ki}`;
@@ -68,15 +53,14 @@ export const BarraKi = ({ pj,ki,setKi, kiActual,setKiActual,consumision,setConsu
       }
 
       const msgEnviar = {
-        //id: Date.now().toString() + Math.random().toString(36).substring(2),
-          usuarioId:p.usuarioId,
+        usuarioId: p.usuarioId,
         idpersonaje: p.idpersonaje,
         nombre: nombre,
         kiActual: newValue,
         ki: ki,
         mensaje: message,
-        estatus:estatus,
-        imagenPjUrl:p.imagenurl || "",
+        estatus: estatus,
+        imagenPjUrl: p.imagenurl || "",
         nick: nick || "",
         tipo: "ki",
       };
@@ -104,75 +88,61 @@ export const BarraKi = ({ pj,ki,setKi, kiActual,setKiActual,consumision,setConsu
     guardarCambios();
   }, [ki, kiActual, consumision]);
 
-
-
-  
   return (
-   
-      <LinearGradient
-   colors={['#2295b2ff', '#141e30', '#000000']}
-           start={{ x: 0, y: 0 }}
-           end={{ x: 1, y: 0 }}
-           style={[
-             styles.container
-           ]}
-         >
+    <LinearGradient
+      colors={['#2295b2ff', '#141e30', '#000000']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={[styles.container]}
+    >
 
-       <View style={styles.barraContenedor}>
-                  <LinearGradient
-                     colors={['#00c6ff', '#0072ff', '#003d99']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                      style={[styles.barraEnergia, { width: `${Math.min(porcentajeKi, 100)}%` }]}
-                  />
-                     <Text style={styles.kiTextoEnBarra}>Ki: {kiActual}/{ki}</Text>
+      <View style={styles.barraContenedor}>
+        <LinearGradient
+          colors={['#00c6ff', '#0072ff', '#003d99']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.barraEnergia, { width: `${Math.min(porcentajeKi, 100)}%` }]}
+        />
+        <Text style={styles.kiTextoEnBarra}>Ki: {kiActual}/{ki}</Text>
+      </View>
 
-        </View>
+      <View style={styles.fila}>
+        <TextInput
+          style={styles.input}
+          placeholder="Consumir"
+          placeholderTextColor="#aaa"
+          keyboardType="numbers-and-punctuation"
+          value={consumir}
+          onChangeText={setConsumir}
+        />
 
+        <TextInput
+          style={styles.input}
+          placeholder="Consumision"
+          placeholderTextColor="#aaa"
+          keyboardType="numbers-and-punctuation"
+          value={consumision}
+          onChangeText={setConsumision}
+        />
 
-       <View style={styles.fila}>
-         <TextInput
-        style={styles.input}
-        placeholder="Consumir"
-        placeholderTextColor="#aaa"
-        keyboardType="numbers-and-punctuation"
-        value={consumir}
-        onChangeText={setConsumir}
-      />
+        <LinearGradient
+          colors={['#00FFFF', '#1E90FF', '#0000CD']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.boton}
+        >
+          <Pressable
+            style={({ pressed }) => [
+              styles.botonInterno,
+              pressed && { opacity: 0.8, backgroundColor: "white" },
+            ]}
+            onPress={consumirKi}
+          >
+            <Text style={styles.botonTexto}>Consumir KI</Text>
+          </Pressable>
+        </LinearGradient>
+      </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Consumision"
-        placeholderTextColor="#aaa"
-        keyboardType="numbers-and-punctuation"
-        value={consumision}
-        onChangeText={setConsumision}
-      />
-
-       <LinearGradient
-              colors={['#00FFFF', '#1E90FF', '#0000CD']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.boton}
-            >
-              <Pressable
-                     style={({ pressed }) => [
-                        styles.botonInterno,
-                        pressed && { opacity: 0.8, backgroundColor: "white" }, // opacidad y color cuando presiona
-                      ]}
-                      onPress={consumirKi}
-                     
-                    >
-                       <Text style={styles.botonTexto}>Consumir KI</Text>
-                    </Pressable>
-          
-             
-          
-            </LinearGradient>
-     
-
-       </View>
-        
     </LinearGradient>
   );
 };
@@ -182,23 +152,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
     padding: 10,
     alignItems: 'center',
-   
     marginTop: 10,
-    borderWidth:0.3,
-    borderColor:"white",
-    borderRadius:10
+    borderWidth: 0.3,
+    borderColor: "white",
+    borderRadius: 10
   },
   kiTexto: {
     color: '#fff',
     marginBottom: 6,
     fontSize: 16,
   },
-  
   botonTexto: {
     color: 'white',
     fontWeight: 'bold',
   },
-   input: {
+  input: {
     borderWidth: 1,
     borderColor: '#aaa',
     padding: 8,
@@ -208,73 +176,58 @@ const styles = StyleSheet.create({
     marginTop: 10,
     width: '60%',
     textAlign: 'center',
-      flex: 1,
+    flex: 1,
   },
   barraContenedor: {
     width: '100%',
-     height: 19,
+    height: 19,
     backgroundColor: 'yellow',
-    borderRadius: 8, // sin bordes redondeados
+    borderRadius: 8,
     marginVertical: 6,
     overflow: 'hidden',
   },
- barraEnergia: {
-  height: '100%',
-  borderTopLeftRadius: 8,
-  borderBottomLeftRadius: 8,
-  borderTopRightRadius: 8,
-  borderBottomRightRadius: 8,
-
-  // Sombras para iOS
-  shadowColor: '#00ff66',
-  shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 0.9,
-  shadowRadius: 10,
-
-  // Elevación para Android
-  elevation: 6,
-  borderColor: 'white',  // <-- así va el color en string
-  borderWidth: 1,        // No olvides poner el ancho del borde
-},
-kiTextoEnBarra: {
-  position: 'absolute',
-  width: '100%',
-  textAlign: 'center',
-  color: '#000', // Negro para que contraste con amarillo/verde
-  fontWeight: 'bold',
-  fontSize: 18,
-  lineHeight: 16,
-  top: 0,
-  bottom: 0,
-  textAlignVertical: 'center', // Para Android
-  includeFontPadding: false,   // Para iOS
-},
- fila: {
-  flexDirection: "row",
-  alignItems: "center",
-  gap:5,
-},
-
-
-boton: {
-  marginTop: 10,
-  borderRadius: 6,
-  padding: 1, // espacio alrededor del botón interno para mostrar el gradiente
-},
-
-botonInterno: {
-  paddingVertical: 10,
-  paddingHorizontal: 20,
-  borderRadius: 6,
-  alignItems: 'center',
-  justifyContent: 'center', // ✅ centra verticalmente el texto
-},
-
-botonTexto: {
-  color: 'white',
-  fontWeight: 'bold',
-  fontSize: 16,
-  fontFamily: 'sans-serif-condensed',
-}
- 
+  barraEnergia: {
+    height: '100%',
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    shadowColor: '#00ff66',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 10,
+    elevation: 6,
+    borderColor: 'white',
+    borderWidth: 1,
+  },
+  kiTextoEnBarra: {
+    position: 'absolute',
+    width: '100%',
+    textAlign: 'center',
+    color: '#000',
+    fontWeight: 'bold',
+    fontSize: 18,
+    lineHeight: 16,
+    top: 0,
+    bottom: 0,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+  },
+  fila: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  boton: {
+    marginTop: 10,
+    borderRadius: 6,
+    padding: 1,
+  },
+  botonInterno: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

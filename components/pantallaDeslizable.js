@@ -17,7 +17,7 @@ import axios from 'axios';
 import { API_BASE_URL } from './config';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Audio } from 'expo-av';
+import { useAudioPlayer } from 'expo-audio';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -56,12 +56,16 @@ export const PantallaDeslizable = () => {
 
 const isInitialMount = useRef(true);
 const primerEvento = useRef(true);
-const swipeSound = useRef(null);
+const swipeSound = useAudioPlayer(
+  require('../assets/pasarPantalla.mp3')
+);
+
+swipeSound.volume = 0.05;
+
 const reproducirSonidoPantallaDeslizable = async () => {
   try {
-    if (swipeSound.current) {
-      await swipeSound.current.replayAsync();
-    }
+    await swipeSound.seekTo(0);
+    swipeSound.play();
   } catch (error) {
     console.log("Error reproduciendo sonido de pantalla deslizable:", error);
   }
@@ -428,33 +432,6 @@ const [tiradasGuardadasPj, setTiradasGuardadasPj] = useState([]);
 }, [pjSeleccionado]);
 
 
-
-
-//ESTO ES LO QUE DEBEREMOS EN TEORIA USAR PARA QUE CARGUE AUTOMATICAMENTE
-//pantalla deslizable es el padre, vamos a crear aca los botones en el storage   
-
-
-  useEffect(() => {
-  const cargarSonido = async () => {
-    try {
-        const { sound } = await Audio.Sound.createAsync(
-        require('../assets/pasarPantalla.mp3'),
-        { volume: 0.05 }
-      );
-      
-
-      swipeSound.current = sound;
-    } catch (error) {
-      console.log("Error cargando sonido:", error);
-    }
-  };
-
-  cargarSonido();
-
-  return () => {
-    swipeSound.current?.unloadAsync();
-  };
-}, []);
 
 const agregarTiradaPj = async (nueva) => {
   try {

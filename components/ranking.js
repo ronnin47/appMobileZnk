@@ -1,46 +1,28 @@
+
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, TextInput, Image, TouchableOpacity, Modal, StyleSheet, FlatList, BackHandler, ScrollView,ImageBackground } from 'react-native';
+import { View, Text, TextInput, Image, TouchableOpacity, Modal, StyleSheet, FlatList, BackHandler, ScrollView, ImageBackground } from 'react-native';
 import { AuthContext } from './AuthContext';
 import { Estrellitas } from './estrellitas';
-//import { ImageBackground } from 'react-native-web';
-import { Audio } from 'expo-av';
-
-
+import { useAudioPlayer } from 'expo-audio';
 
 const Cartita = ({ item, rank }) => {
   const [showModal, setShowModal] = useState(false);
   const isLeyenda = parseInt(item.ken) >= 400;
   const imagenBase = require('../assets/imagenBase.jpeg');
 
+  const sonidoSeleccion = useAudioPlayer(
+    require('../assets/seleccionB.mp3')
+  );
 
-  
-
-
-
-const reproducirSonidoSeleccion = async () => {
-  try {
-    const { sound } = await Audio.Sound.createAsync(
-      require('../assets/seleccionB.mp3'),
-      { volume: 0.5 }
-    );
-
-    await sound.playAsync();
-
-    // liberar memoria después de reproducir
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if (status.didJustFinish) {
-        sound.unloadAsync();
-      }
-    });
-
-  } catch (error) {
-    console.log("Error reproduciendo sonido:", error);
-  }
-};
-
-
-
-
+  const reproducirSonidoSeleccion = () => {
+    try {
+      sonidoSeleccion.volume = 0.5;
+      sonidoSeleccion.seekTo(0);
+      sonidoSeleccion.play();
+    } catch (error) {
+      console.log("Error reproduciendo sonido:", error);
+    }
+  };
 
   useEffect(() => {
     if (showModal) {
@@ -56,46 +38,45 @@ const reproducirSonidoSeleccion = async () => {
   return (
     <>
       <TouchableOpacity onPress={() => {
-        setShowModal(true)
-        reproducirSonidoSeleccion()
-        }} style={styles.cardContainer}>
-  {isLeyenda ? (
-    <View style={styles.glowBorder}>
-      <View style={styles.card}>
-        <Image
-          source={item.imagenurl ? { uri: item.imagenurl } : imagenBase}
-          style={styles.cardImage}
-        />
+        setShowModal(true);
+        reproducirSonidoSeleccion();
+      }} style={styles.cardContainer}>
+        {isLeyenda ? (
+          <View style={styles.glowBorder}>
+            <View style={styles.card}>
+              <Image
+                source={item.imagenurl ? { uri: item.imagenurl } : imagenBase}
+                style={styles.cardImage}
+              />
 
-        {/* Número de ranking grande arriba a la izquierda */}
-        <View style={styles.rankContainer}>
-          <Text style={styles.rankNumber}>{rank}</Text>
-        </View>
+              <View style={styles.rankContainer}>
+                <Text style={styles.rankNumber}>{rank}</Text>
+              </View>
 
-        <View style={styles.overlay}>
-          <Text style={styles.name}>{item.nombre}</Text>
-          <Text style={styles.domain}>{item.dominio}</Text>
-          <Estrellitas ken={parseInt(item.ken) || 0} />
-        </View>
-      </View>
-    </View>
-  ) : (
-    <View style={styles.card}>
-      <Image
-        source={item.imagenurl ? { uri: item.imagenurl } : imagenBase}
-        style={styles.cardImage}
-      />
-      <View style={styles.rankContainer}>
-        <Text style={styles.rankNumber}>{rank}</Text>
-      </View>
-      <View style={styles.overlay}>
-        <Text style={styles.name}>{item.nombre}</Text>
-        <Text style={styles.domain}>{item.dominio}</Text>
-        <Estrellitas ken={parseInt(item.ken) || 0} />
-      </View>
-    </View>
-  )}
-</TouchableOpacity>
+              <View style={styles.overlay}>
+                <Text style={styles.name}>{item.nombre}</Text>
+                <Text style={styles.domain}>{item.dominio}</Text>
+                <Estrellitas ken={parseInt(item.ken) || 0} />
+              </View>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.card}>
+            <Image
+              source={item.imagenurl ? { uri: item.imagenurl } : imagenBase}
+              style={styles.cardImage}
+            />
+            <View style={styles.rankContainer}>
+              <Text style={styles.rankNumber}>{rank}</Text>
+            </View>
+            <View style={styles.overlay}>
+              <Text style={styles.name}>{item.nombre}</Text>
+              <Text style={styles.domain}>{item.dominio}</Text>
+              <Estrellitas ken={parseInt(item.ken) || 0} />
+            </View>
+          </View>
+        )}
+      </TouchableOpacity>
 
       <Modal
         visible={showModal}
@@ -108,9 +89,6 @@ const reproducirSonidoSeleccion = async () => {
   );
 };
 
-
-
-
 const CartaUnica = ({ item, onClose }) => {
   const imagenBase = require('../assets/imagenBase.jpeg');
 
@@ -120,21 +98,16 @@ const CartaUnica = ({ item, onClose }) => {
   const ken = parseInt(item.ken) || 0;
   const esLeyenda = ken >= 400;
 
-
-
- 
   return (
     <ScrollView
       style={[styles.modalContainer, { backgroundColor: '#000' }]}
       contentContainerStyle={{ paddingBottom: 30 }}
     >
 
-      {/* CERRAR */}
       <TouchableOpacity onPress={onClose} style={styles.closeButton}>
         <Text style={styles.closeButtonText}>X</Text>
       </TouchableOpacity>
 
-      {/* HEADER NOMBRE */}
       <View style={{
         alignItems: 'center',
         marginBottom: 10
@@ -159,7 +132,6 @@ const CartaUnica = ({ item, onClose }) => {
         }} />
       </View>
 
-      {/* IMAGEN + AURA */}
       <View style={{
         borderRadius: 14,
         padding: esLeyenda ? 3 : 0,
@@ -179,14 +151,12 @@ const CartaUnica = ({ item, onClose }) => {
             }}
           />
 
-          {/* Overlay cinematic */}
           <View style={{
             ...StyleSheet.absoluteFillObject,
             backgroundColor: 'rgba(0,0,0,0.25)',
             borderRadius: 12
           }} />
 
-          {/* ESTRELLAS */}
           <View style={{
             position: 'absolute',
             bottom: 10,
@@ -202,7 +172,6 @@ const CartaUnica = ({ item, onClose }) => {
         </View>
       </View>
 
-      {/* STATS (HUD ANIME) */}
       <View style={{
         marginTop: 12,
         backgroundColor: '#0f1117',
@@ -239,7 +208,6 @@ const CartaUnica = ({ item, onClose }) => {
           </View>
         ))}
 
-        {/* 🔥 CONVICCIÓN = FRASE PROTAGONISTA */}
         <View style={{
           marginTop: 10,
           padding: 10,
@@ -267,7 +235,6 @@ const CartaUnica = ({ item, onClose }) => {
 
       </View>
 
-      {/* HISTORIA (LORE ANIME) */}
       <ImageBackground
         source={{ uri: fondoUrl }}
         style={{
@@ -295,7 +262,8 @@ const CartaUnica = ({ item, onClose }) => {
             color: '#ddd',
             fontSize: 14,
             lineHeight: 22,
-            marginBottom:30,          }}>
+            marginBottom: 30,
+          }}>
             {item.historia && item.historia.trim().length > 0
               ? item.historia
               : 'Historia desconocida'}
@@ -307,23 +275,20 @@ const CartaUnica = ({ item, onClose }) => {
   );
 };
 
-
-
-
-
 export const Ranking = () => {
   const { coleccionPersonajes } = useContext(AuthContext);
   const [pjBuscado, setPjBuscado] = useState('');
 
   const coleccionOrdenada = [...coleccionPersonajes].sort((a, b) => (parseInt(b.ken) || 0) - (parseInt(a.ken) || 0));
-/*
+
+  /*
   const rankingMap = {};
   coleccionOrdenada.forEach((pj, index) => {
     rankingMap[pj.idpersonaje] = index + 1;
   });
-*/
+  */
 
-/*
+  /*
   const personajesFiltrados = coleccionOrdenada.filter(pj => {
     const ki = parseInt(pj.ki) || 0;
     const fortaleza = parseInt(pj.fortaleza) || 0;
@@ -341,70 +306,55 @@ export const Ranking = () => {
       (vidaActual <= vidaTotal || ken >= 400)
     );
   });
-*/
+  */
 
+  const personajesFiltrados = coleccionOrdenada.filter(pj => {
+    const ki = parseInt(pj.ki) || 0;
+    const fortaleza = parseInt(pj.fortaleza) || 0;
+    const positiva = parseInt(pj.positiva) || 0;
+    const negativa = parseInt(pj.negativa) || 0;
+    const vidaActual = parseInt(pj.vidaActual) || 0;
+    const ken = parseInt(pj.ken) || 0;
 
+    const vidaTotal = (ki + fortaleza) * (positiva + negativa);
 
-const personajesFiltrados = coleccionOrdenada.filter(pj => {
-  const ki = parseInt(pj.ki) || 0;
-  const fortaleza = parseInt(pj.fortaleza) || 0;
-  const positiva = parseInt(pj.positiva) || 0;
-  const negativa = parseInt(pj.negativa) || 0;
-  const vidaActual = parseInt(pj.vidaActual) || 0;
-  const ken = parseInt(pj.ken) || 0;
+    return (
+      pj.pjPnj === true &&
+      ken >= 40 &&
+      (vidaActual <= vidaTotal || ken >= 400)
+    );
+  });
 
-  const vidaTotal = (ki + fortaleza) * (positiva + negativa);
-
-  return (
-    pj.pjPnj === true &&
-    ken >= 40 &&
-    (vidaActual <= vidaTotal || ken >= 400)
+  const personajesMostrados = personajesFiltrados.filter(pj =>
+    pj.nombre.toLowerCase().includes(pjBuscado.toLowerCase())
   );
-});
-
-const personajesMostrados = personajesFiltrados.filter(pj =>
-  pj.nombre.toLowerCase().includes(pjBuscado.toLowerCase())
-);
 
   const rankingMap = {};
-personajesFiltrados.forEach((pj, index) => {
-  rankingMap[pj.idpersonaje] = index + 1;
-});
+  personajesFiltrados.forEach((pj, index) => {
+    rankingMap[pj.idpersonaje] = index + 1;
+  });
 
+  const sonidoRanking = useAudioPlayer(
+    require('../assets/ranking3.mp3')
+  );
 
-const [soundOpen, setSoundOpen] = useState(null);
+  useEffect(() => {
+    const reproducir = async () => {
+      try {
+        sonidoRanking.volume = 0.05;
+        await sonidoRanking.seekTo(0);
+        sonidoRanking.play();
+      } catch (error) {
+        console.log("Error sonido modal:", error);
+      }
+    };
 
+    reproducir();
 
-
- useEffect(() => {
-  let sonido;
-
-  const reproducir = async () => {
-    try {
-      const { sound } = await Audio.Sound.createAsync(
-        require('../assets/ranking3.mp3'), // 🔥 TU NUEVO SONIDO
-        { volume: 0.05 }
-      );
-
-      sonido = sound;
-      setSoundOpen(sound);
-
-      await sound.playAsync(); // 🔥 SE REPRODUCE AL ENTRAR
-    } catch (error) {
-      console.log("Error sonido modal:", error);
-    }
-  };
-
-  reproducir();
-
-  return () => {
-    if (sonido) {
-      sonido.unloadAsync();
-    }
-  };
-}, []);
-
-
+    return () => {
+      sonidoRanking.pause();
+    };
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -433,18 +383,15 @@ const styles = StyleSheet.create({
   cardsContainer: { paddingBottom: 20 },
   cardContainer: { marginBottom: 14, width: '100%' },
 
-  // --- Tarjetas normales ---
   card: {
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#111',
     position: 'relative',
-    borderWidth:1,
-    borderColor:"gray"
-    
+    borderWidth: 1,
+    borderColor: "gray"
   },
 
-  // --- Tarjeta legendaria (borde dorado visible) ---
   cardLeyenda: {
     borderWidth: 4,
     borderColor: 'white',
@@ -452,40 +399,38 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 10,
     shadowRadius: 10,
-    elevation: 10, // efecto brillante en Android
+    elevation: 10,
   },
 
- // --- Contenedor de brillo que rodea la tarjeta ---
-glowBorder: {
-  padding: 3,
-  borderRadius: 14,
-  backgroundColor: '#222', // fondo oscuro para contraste
-  borderWidth: 8,
-  borderColor: '#f7f6f0', // dorado brillante
-  shadowColor: '#FFD700',   // brillo dorado
-  shadowOffset: { width: 0, height: 0 },
-  shadowOpacity: 1,
-  shadowRadius: 15,
-  elevation: 15,
-},
+  glowBorder: {
+    padding: 3,
+    borderRadius: 14,
+    backgroundColor: '#222',
+    borderWidth: 8,
+    borderColor: '#f7f6f0',
+    shadowColor: '#FFD700',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 15,
+    elevation: 15,
+  },
 
   cardImage: {
-  width: '100%',
-  height: 160,
-  borderRadius: 10,
-  borderWidth: 3,
-  borderColor: 'black',
-  shadowColor: '#FFD700',
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.8,
-  shadowRadius: 8,
-  elevation: 8,
-  resizeMode: 'cover',   // cubrir todo el contenedor
-  overflow: 'hidden',
-  alignSelf: 'flex-start', // asegura que tome desde arriba
-},
+    width: '100%',
+    height: 160,
+    borderRadius: 10,
+    borderWidth: 3,
+    borderColor: 'black',
+    shadowColor: '#FFD700',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
+    elevation: 8,
+    resizeMode: 'cover',
+    overflow: 'hidden',
+    alignSelf: 'flex-start',
+  },
 
-  // --- Overlay inferior con nombre y dominio ---
   overlay: {
     position: 'absolute',
     bottom: 0,
@@ -497,43 +442,40 @@ glowBorder: {
   name: { color: 'yellow', fontWeight: 'bold', fontSize: 16 },
   domain: { color: '#ccc', fontSize: 13 },
 
-// --- Ranking global ---
-rankContainer: {
-  position: 'absolute',
-  top: 8,
-  left: 8,
-  backgroundColor: 'rgba(10, 10, 10, 0.85)',
-  borderWidth: 1.5,
-  borderColor: '#b8860b', // dorado viejo, más serio
-  borderRadius: 6,
-  paddingHorizontal: 12,
-  paddingVertical: 4,
-  zIndex: 10,
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.8,
-  shadowRadius: 6,
-  elevation: 8,
-},
+  rankContainer: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(10, 10, 10, 0.85)',
+    borderWidth: 1.5,
+    borderColor: '#b8860b',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    zIndex: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+    elevation: 8,
+  },
 
-rankNumber: {
-  fontSize: 26,
-  fontWeight: '900',
-  color: '#d4af37', // dorado opaco realista
-  letterSpacing: 1.2,
-  textShadowColor: '#1a1a1a', // sombra profunda, no roja
-  textShadowOffset: { width: 2, height: 2 },
-  textShadowRadius: 3,
-  fontStyle: 'normal',
-  textTransform: 'uppercase',
-  includeFontPadding: false,
-},
+  rankNumber: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: '#d4af37',
+    letterSpacing: 1.2,
+    textShadowColor: '#1a1a1a',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 3,
+    fontStyle: 'normal',
+    textTransform: 'uppercase',
+    includeFontPadding: false,
+  },
 
-  // --- Modal ---
   modalContainer: { flex: 1, padding: 16, backgroundColor: '#000' },
-  modalImage: { width: '100%', height: 300, marginBottom: 12, borderRadius:4,},
+  modalImage: { width: '100%', height: 300, marginBottom: 12, borderRadius: 4 },
 
-  // --- Fondo oscuro con estrellas ---
   modalEstrellitas: {
     position: 'absolute',
     bottom: 20,
@@ -546,11 +488,10 @@ rankNumber: {
     padding: 10,
   },
 
-  modalTitle: { fontSize: 24, fontWeight: 'bold', color:  '#eec230', marginBottom: 6 },
+  modalTitle: { fontSize: 24, fontWeight: 'bold', color: '#eec230', marginBottom: 6 },
   modalText: { fontSize: 16, color: '#eee', marginBottom: 4 },
   modalHistoria: { marginTop: 12, color: '#ccc' },
 
-  // --- Botón cerrar (X roja) ---
   closeButton: {
     position: 'absolute',
     top: 2,
@@ -559,7 +500,7 @@ rankNumber: {
     borderRadius: 20,
     width: 32,
     height: 32,
-    marginLeft:1,
+    marginLeft: 1,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 100,
@@ -570,26 +511,21 @@ rankNumber: {
     fontWeight: 'bold',
   },
 
-
-  
   fieldContainer: {
-  flexDirection: 'row',       // label y valor en horizontal
-  marginBottom: 4,
+    flexDirection: 'row',
+    marginBottom: 4,
+  },
 
-},
+  fieldLabel: {
+    color: '#e9d6d6',
+    fontWeight: 'bold',
+    fontSize: 16,
+    width: 110,
+  },
 
-fieldLabel: {
-  color:  '#e9d6d6',          // dorado para el label
-  fontWeight: 'bold',
-  fontSize: 16,
-  width: 110,                 // ancho fijo para alinear los labels
-},
-
-fieldValue: {
-  color: '#fcdd30ef',              // valor en blanco
-  fontSize: 16,
-  flexShrink: 1,              // que se adapte si es texto largo
-},
+  fieldValue: {
+    color: '#fcdd30ef',
+    fontSize: 16,
+    flexShrink: 1,
+  },
 });
-
-

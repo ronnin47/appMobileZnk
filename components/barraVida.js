@@ -1,13 +1,12 @@
+
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, StyleSheet, Animated ,Pressable} from 'react-native';
 import { AuthContext } from './AuthContext';
 import socket from './socket';
 import { LinearGradient } from 'expo-linear-gradient';
-
-import { Audio } from 'expo-av';
+import { useAudioPlayer } from 'expo-audio';
 
 export const BarraVida = ({pj, ki, setKi, fortaleza, setFortaleza, positiva, negativa, cicatriz, vidaActual, setVidaActual,estadoDeFase,setEstadoDeFase}) => {
-
 
   const { personajes, savePersonajes,estatus,pjSeleccionado,nick } = useContext(AuthContext);
  //aca extrae el personaje
@@ -18,7 +17,11 @@ export const BarraVida = ({pj, ki, setKi, fortaleza, setFortaleza, positiva, neg
   const [nombre,setNombre]=useState(p.nombre);
 
   const [resistencia, setResistencia] = useState(p.resistencia != null ? String(p.resistencia) : '');
-  
+
+  const playerHerida = useAudioPlayer(require('../assets/sonidoHerida.mp3'));
+  const playerCuracion = useAudioPlayer(require('../assets/sonidoCuracion.mp3'));
+  const playerCero = useAudioPlayer(require('../assets/cero.mp3'));
+
 /*
   //se refiere a la cantidad de vida por fase 
   const faseSalud = parseInt(ki) + parseInt(fortaleza);
@@ -271,22 +274,19 @@ const agregarDamage = async () => {
     }
 
 
-     const reproducirSonido = async () => {
-  let sonidoArchivo;
+     const reproducirSonido = () => {
+  let player;
 
   if (newValue > 0) {
-    sonidoArchivo = require('../assets/sonidoHerida.mp3');
+    player = playerHerida;
   } else if (newValue < 0) {
-    sonidoArchivo = require('../assets/sonidoCuracion.mp3');
+    player = playerCuracion;
   } else {
-    sonidoArchivo = require('../assets/cero.mp3');
+    player = playerCero;
   }
 
-  const { sound } = await Audio.Sound.createAsync(sonidoArchivo);
-  await sound.playAsync();
-  sound.setOnPlaybackStatusUpdate((status) => {
-    if (status.didJustFinish) sound.unloadAsync();
-  });
+  player.seekTo(0);
+  player.play();
 };
 reproducirSonido();
 

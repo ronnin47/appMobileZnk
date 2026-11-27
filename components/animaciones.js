@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { View, TouchableOpacity, Vibration } from "react-native";
 import Animated, {
@@ -8,7 +9,8 @@ import Animated, {
   Easing,
   cancelAnimation,
 } from "react-native-reanimated";
-import { Audio } from 'expo-av';
+import { useAudioPlayer } from "expo-audio";
+
 const COLUMNS = 6;
 const ROWS = 2;
 const FRAMES = 12;
@@ -21,50 +23,21 @@ export const Animaciones = ({ scaleSize = 0.5 }) => {
   const frame = useSharedValue(0);
 
   const [duration, setDuration] = useState(800);
-  const [flip, setFlip] = useState(false); // 🔥 dirección
+  const [flip, setFlip] = useState(false);
 
+  const player = useAudioPlayer(
+    require("../assets/nakaSound.mp3"),
+    { volume: 0.1 }
+  );
 
-  const [sound, setSound] = useState(null);
-
-  useEffect(() => {
-    let sonido;
-  
-    const cargarSonido = async () => {
-      try {
-        const { sound } = await Audio.Sound.createAsync(
-          require('../assets/nakaSound.mp3'),
-          { volume: 0.1 }
-        );
-  
-        sonido = sound;
-        setSound(sound);
-      } catch (error) {
-        console.log("Error cargando sonido:", error);
-      }
-    };
-  
-    cargarSonido();
-  
-    return () => {
-      if (sonido) {
-        sonido.unloadAsync();
-      }
-    };
-  }, []);
-  
-  
   const reproducirSonidoSeleccion = async () => {
-    if (sound) {
-      try {
-        await sound.replayAsync();
-      } catch (error) {
-        console.log("Error reproduciendo sonido:", error);
-      }
+    try {
+      await player.seekTo(0);
+      player.play();
+    } catch (error) {
+      console.log("Error reproduciendo sonido:", error);
     }
   };
-  
-
-
 
   const startAnimation = () => {
     cancelAnimation(frame);
@@ -88,17 +61,12 @@ export const Animaciones = ({ scaleSize = 0.5 }) => {
   }, [duration]);
 
   const handlePress = () => {
-    // 📳 vibración
     Vibration.vibrate(120);
 
-
-    //snido
     reproducirSonidoSeleccion();
 
-    // 🔁 cambia dirección
     setFlip((prev) => !prev);
 
-    // 🚀 boost velocidad
     setDuration(250);
 
     setTimeout(() => {
@@ -129,7 +97,7 @@ export const Animaciones = ({ scaleSize = 0.5 }) => {
           overflow: "hidden",
           transform: [
             { scale: scaleSize },
-            { scaleX: flip ? -1 : 1 }, // 🔥 inversión real
+            { scaleX: flip ? -1 : 1 },
           ],
         }}
       >

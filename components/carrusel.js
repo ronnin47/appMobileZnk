@@ -1,3 +1,4 @@
+
 import React, { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
@@ -10,9 +11,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { AuthContext } from './AuthContext';
 import * as Animatable from 'react-native-animatable';
-import { Audio } from 'expo-av';
+import { useAudioPlayer } from 'expo-audio';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
 
 export const Carrusel = ({ personajes }) => {
   const { setPjSeleccionado } = useContext(AuthContext);
@@ -21,107 +21,79 @@ export const Carrusel = ({ personajes }) => {
   const [animados, setAnimados] = useState({});
   const [personajesOrdenados, setPersonajesOrdenados] = useState([]);
   const [ordenInicialAplicado, setOrdenInicialAplicado] = useState(false);
-const [sound, setSound] = useState(null);
-  /*
-  const handlePress = (pj) => {
+
+  const sound = useAudioPlayer(require('../assets/seleccion.mp3'), {
+    updateInterval: 500,
+  });
+
+  useEffect(() => {
+    sound.volume = 0.1;
+
+    return () => {
+      sound.pause();
+    };
+  }, []);
+
+  const handlePress = async (pj) => {
+    try {
+      const data = await AsyncStorage.getItem("rankingPersonajes");
+      const ranking = data ? JSON.parse(data) : {};
+
+      ranking[pj.idpersonaje] = (ranking[pj.idpersonaje] || 0) + 1;
+
+      await AsyncStorage.setItem("rankingPersonajes", JSON.stringify(ranking));
+      await AsyncStorage.setItem("ultimoUsado", pj.idpersonaje.toString());
+
+    } catch (err) {
+      console.log("Error guardando ranking:", err);
+    }
+
     setPjSeleccionado(pj.idpersonaje);
     navigation.navigate('PantallaDeslizable');
   };
-*/
 
-useEffect(() => {
-  let sonido;
-
-  const cargarSonido = async () => {
+  const reproducirSonidoSeleccion = async () => {
     try {
-      const { sound } = await Audio.Sound.createAsync(
-        require('../assets/seleccion.mp3'),
-        { volume: 0.1 }
-      );
-
-      sonido = sound;
-      setSound(sound);
-    } catch (error) {
-      console.log("Error cargando sonido:", error);
-    }
-  };
-
-  cargarSonido();
-
-  return () => {
-    if (sonido) {
-      sonido.unloadAsync();
-    }
-  };
-}, []);
-
-
-const handlePress = async (pj) => {
-  try {
-    const data = await AsyncStorage.getItem("rankingPersonajes");
-    const ranking = data ? JSON.parse(data) : {};
-
-    ranking[pj.idpersonaje] = (ranking[pj.idpersonaje] || 0) + 1;
-
-    await AsyncStorage.setItem("rankingPersonajes", JSON.stringify(ranking));
-    await AsyncStorage.setItem("ultimoUsado", pj.idpersonaje.toString());
-
-  } catch (err) {
-    console.log("Error guardando ranking:", err);
-  }
-
-  setPjSeleccionado(pj.idpersonaje);
-  navigation.navigate('PantallaDeslizable');
-};
-
-const reproducirSonidoSeleccion = async () => {
-  if (sound) {
-    try {
-      await sound.replayAsync();
+      sound.seekTo(0);
+      sound.play();
     } catch (error) {
       console.log("Error reproduciendo sonido:", error);
     }
-  }
-};
-
-useEffect(() => {
-  const ordenar = async () => {
-    try {
-      const rankingData = await AsyncStorage.getItem("rankingPersonajes");
-      const ranking = rankingData ? JSON.parse(rankingData) : {};
-
-      const ultimoUsado = await AsyncStorage.getItem("ultimoUsado");
-      const ultimoCreado = await AsyncStorage.getItem("ultimoCreado");
-
-      const ordenados = [...(personajes || [])].sort((a, b) => {
-
-        if (a.idpersonaje.toString() === ultimoCreado) return -1;
-        if (b.idpersonaje.toString() === ultimoCreado) return 1;
-
-        if (a.idpersonaje.toString() === ultimoUsado) return -1;
-        if (b.idpersonaje.toString() === ultimoUsado) return 1;
-
-        const aCount = ranking[a.idpersonaje] || 0;
-        const bCount = ranking[b.idpersonaje] || 0;
-
-        return bCount - aCount;
-      });
-
-      setPersonajesOrdenados(ordenados);
-
-    } catch (err) {
-      console.log("Error ordenando carrusel", err);
-      setPersonajesOrdenados(personajes);
-    }
   };
 
-  ordenar();
-}, [personajes]);
+  useEffect(() => {
+    const ordenar = async () => {
+      try {
+        const rankingData = await AsyncStorage.getItem("rankingPersonajes");
+        const ranking = rankingData ? JSON.parse(rankingData) : {};
 
+        const ultimoUsado = await AsyncStorage.getItem("ultimoUsado");
+        const ultimoCreado = await AsyncStorage.getItem("ultimoCreado");
 
+        const ordenados = [...(personajes || [])].sort((a, b) => {
 
+          if (a.idpersonaje.toString() === ultimoCreado) return -1;
+          if (b.idpersonaje.toString() === ultimoCreado) return 1;
 
+          if (a.idpersonaje.toString() === ultimoUsado) return -1;
+          if (b.idpersonaje.toString() === ultimoUsado) return 1;
 
+          const aCount = ranking[a.idpersonaje] || 0;
+          const bCount = ranking[b.idpersonaje] || 0;
+
+          return bCount - aCount;
+        });
+
+        setPersonajesOrdenados(ordenados);
+
+      } catch (err) {
+        console.log("Error ordenando carrusel", err);
+        setPersonajesOrdenados(personajes);
+      }
+    };
+
+    ordenar();
+  }, [personajes]);
 
   const renderItem = ({ item }) => {
     const id = item.idpersonaje;
@@ -129,22 +101,21 @@ useEffect(() => {
 
     const onPress = () => {
       reproducirSonidoSeleccion();
-        
+
       setAnimados(prev => ({ ...prev, [id]: true }));
+
       setTimeout(() => {
         setAnimados(prev => ({ ...prev, [id]: false }));
         handlePress(item);
-      }, 400);
+      }, 850);
     };
-
-
-  
 
     return (
       <Animatable.View
         animation={animar ? 'swing' : undefined}
         duration={800}
         useNativeDriver
+        style={{ transform: [{ perspective: 1000 }] }}
       >
         <Pressable
           style={({ pressed }) => [
@@ -155,12 +126,13 @@ useEffect(() => {
         >
           <ImageWrapper
             uri={
-  item.imagen && item.imagen.startsWith('data:image')
-    ? item.imagen
-    : item.imagenurl
-}
+              item.imagen && item.imagen.startsWith('data:image')
+                ? item.imagen
+                : item.imagenurl
+            }
             fallback={imagenBase}
           />
+
           <View style={styles.overlay}>
             <Text style={styles.text}>{item.nombre}</Text>
           </View>
@@ -169,14 +141,11 @@ useEffect(() => {
     );
   };
 
-
-
-
   return (
     <View style={styles.carruselContainer}>
       <FlatList
         horizontal
- data={personajesOrdenados.length ? personajesOrdenados : (personajes || [])}
+        data={personajesOrdenados.length ? personajesOrdenados : (personajes || [])}
         keyExtractor={(item) => item.idpersonaje.toString()}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
@@ -220,7 +189,7 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: 8,
     alignItems: 'center',
-    borderRadius: 14, // bordes suaves y elegantes
+    borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
     shadowColor: '#f0a400c7',
@@ -229,7 +198,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 10,
     borderWidth: 2.3,
-    borderColor: '#1d1c19d7', // borde glow suave
+    borderColor: '#1d1c19d7',
   },
   cardPressed: {
     transform: [{ scale: 0.96 }],
@@ -245,18 +214,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#161316c0',
   },
   overlay: {
-  position: 'absolute',
-  bottom: 0,
-  width: '100%',
-  paddingVertical: 6,
-  // Gradiente tipo DaisyUI
-  backgroundColor:'rgba(43, 177, 155, 0.34)',
-  alignItems: 'center',
-  borderBottomLeftRadius: 14,
-  borderBottomRightRadius: 14,
-},
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    paddingVertical: 6,
+    backgroundColor: 'rgba(43, 177, 155, 0.34)',
+    alignItems: 'center',
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+  },
   text: {
-    color: '#fffde7', // blanco cremoso
+    color: '#fffde7',
     fontSize: 14,
     fontWeight: '900',
     textShadowColor: '#110910f6',

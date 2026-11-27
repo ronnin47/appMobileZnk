@@ -26,7 +26,7 @@ export const PageDerechaChat = () => {
 
   const imagenBase = require('../assets/imagenBase.jpeg');
   const flatListRef = useRef(null);
-const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/300b0a177654b700a1719b9f8ee53331_lp1nb2.jpg";
+const fondoUrl = "https://ik.imagekit.io/mb7t05tbw/rolear.jpg?updatedAt=1795303716152";
 
 const [busquedaRealizada, setBusquedaRealizada] = useState(false);
   useEffect(() => {

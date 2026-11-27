@@ -6,7 +6,7 @@ import socket from './socket';
 import { Vibration } from 'react-native';
 import { API_BASE_URL } from './config';
 import axios from 'axios';
-import { Audio } from 'expo-av'; 
+import { useAudioPlayer } from 'expo-audio';
 import { Estrellitas } from './estrellitas';
 import { Animated } from 'react-native';
 import { AnimacionModel } from './animacionModel';
@@ -23,12 +23,12 @@ export const Party = ({ pj }) => {
   const [historialKen, setHistorialKen] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   //const fondoUrl ="https://res.cloudinary.com/dzul1hatw/image/upload/v1773419661/700ef2bb7f79b95bcd3a084cb2095559_cn3ywp.avif"
-  const fondoUrl="https://res.cloudinary.com/dzul1hatw/image/upload/v1774897126/descarga_drneff.jpg";
-  const fondoUrlRegistroKen="https://res.cloudinary.com/dzul1hatw/image/upload/v1773775660/WhatsApp_Image_2026-03-17_at_16.13.54_1_w5quwi.jpg"
+  const fondoUrl="https://ik.imagekit.io/mb7t05tbw/fondoChat.jpg?updatedAt=1795286235228";
+  const fondoUrlRegistroKen="https://ik.imagekit.io/mb7t05tbw/fondoChat.jpg?updatedAt=1795286235228"
   
-const fondoUrlLeyenda="https://res.cloudinary.com/dzul1hatw/image/upload/v1775231592/9c44e6368ca569c0a2ec788f053b6c3d_kj2rsn.jpg";
+const fondoUrlLeyenda="https://ik.imagekit.io/mb7t05tbw/fondoChat.jpg?updatedAt=1795286235228";
 
-const fondoUrlNormal="https://res.cloudinary.com/dzul1hatw/image/upload/v1775230094/5ffb7588b70b88f2f5341e3c0ce369a9_iwz1zm.avif";
+const fondoUrlNormal="https://ik.imagekit.io/mb7t05tbw/fondo.jpg?updatedAt=1795286025921";
 
 //recuperamos los personajes
   useEffect(() => {
@@ -213,32 +213,18 @@ useEffect(() => {
 }, []);
 
 
-const sonidoSeleccionRef = useRef(null);
+const sonidoSeleccion = useAudioPlayer(
+  require('../assets/enviarKen.mp3')
+);
 
-  useEffect(() => {
-    const cargarSonido = async () => {
-      const { sound } = await Audio.Sound.createAsync(
-        require('../assets/enviarKen.mp3')
-      );
-      sonidoSeleccionRef.current = sound;
-    };
-  
-    cargarSonido();
-  
-    return () => {
-      sonidoSeleccionRef.current?.unloadAsync();
-    };
-  }, []);
-  
-  
-   const reproducirSonidoSeleccion = async () => {
-    try {
-      await sonidoSeleccionRef.current?.replayAsync();
-    } catch (error) {
-      console.log("Error reproduciendo sonido:", error);
-    }
-  };
-
+const reproducirSonidoSeleccion = async () => {
+  try {
+    await sonidoSeleccion.seekTo(0);
+    sonidoSeleccion.play();
+  } catch (error) {
+    console.log("Error reproduciendo sonido:", error);
+  }
+};
 
 useEffect(() => {
   if (!modalVisible) return;

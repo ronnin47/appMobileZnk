@@ -8,7 +8,7 @@ export const NotasUsuario = () => {
   const personaje = personajes?.find(p => p.idpersonaje === pjSeleccionado);
     const imagenBase = require('../assets/imagenBase.jpeg');
  
- const fondoUrl="https://res.cloudinary.com/dzul1hatw/image/upload/v1761596815/1536017df259933671623c69beaae925_pwz9t7.jpg";
+ const fondoUrl="https://ik.imagekit.io/mb7t05tbw/Fondos/notas.jpg?updatedAt=1795473384371";
  
     return (
 

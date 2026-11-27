@@ -23,7 +23,7 @@ export default function Chat({ tiradasGuardadas }) {
   const imagenBase = require('../assets/imagenBase.jpeg');
   const usuarioId = userToken ? userToken.split("-")[1] : null;
 
-  const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/300b0a177654b700a1719b9f8ee53331_lp1nb2.jpg";
+  const fondoUrl = "https://ik.imagekit.io/mb7t05tbw/fondoChat.jpg?updatedAt=1795286235228";
   
   const animacionPorTipo = {
     'tirada': 'bounce',

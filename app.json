@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "ZNK",
@@ -6,37 +7,47 @@
     "orientation": "portrait",
     "icon": "./assets/mitamaDorada.png",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/mitamaDorada.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#000000"
-    },
+
     "ios": {
       "supportsTablet": true
     },
+
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/mitamaDorada.png",
         "backgroundColor": "#000000"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.gorda.aplicaiconZnk",
       "versionCode": 2
     },
+
     "web": {
       "favicon": "./assets/favicon.png"
     },
+
     "extra": {
       "eas": {
         "projectId": "4ffbb6bb-b7a9-4d47-9be6-4c6163a69e54"
       }
     },
+
     "owner": "gorda47",
+
     "plugins": [
       "expo-font",
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/mitamaDorada.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      ],
+      "expo-status-bar"
     ]
   }
 }

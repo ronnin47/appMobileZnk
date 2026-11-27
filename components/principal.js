@@ -17,7 +17,7 @@ import { useNavigation } from '@react-navigation/native'; // para navegar
 import { LinearGradient } from 'expo-linear-gradient';
 const windowWidth = Dimensions.get('window').width;
 import { API_BASE_URL } from './config';
-import { Audio } from 'expo-av';
+import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 
 
@@ -181,11 +181,11 @@ await AsyncStorage.setItem("ultimoCreado", idpersonaje.toString());
   const universoCelesteItems = [
    
 
-    { id: 'ranking', nombre: 'Ranking', imagen:"https://res.cloudinary.com/dzul1hatw/image/upload/v1753555471/puerta_mo6o6p.jpg"},
+    { id: 'ranking', nombre: 'Ranking', imagen:"https://ik.imagekit.io/mb7t05tbw/Fondos/sentenciaLuz.jpg"},
 
-    { id: 'logros', nombre: 'Logros', imagen: "https://res.cloudinary.com/dzul1hatw/image/upload/v1753280092/tesoros/tesoro_24.jpg" },
+    { id: 'logros', nombre: 'Logros', imagen: "https://ik.imagekit.io/mb7t05tbw/Fondos/saga_14.jpg" },
 
-    { id: 'poderesUnicos', nombre: 'Poderes Unicos', imagen:"https://res.cloudinary.com/dzul1hatw/image/upload/v1753555606/tecnicaEspecial_e0glko.jpg" },
+    { id: 'poderesUnicos', nombre: 'Poderes Unicos', imagen:"https://ik.imagekit.io/mb7t05tbw/Fondos/unnamed%20(19).jpg" },
 
     
     
@@ -196,7 +196,7 @@ await AsyncStorage.setItem("ultimoCreado", idpersonaje.toString());
       {
         id: 'narrador',
         nombre: 'Narrador',
-        imagen: "https://res.cloudinary.com/dzul1hatw/image/upload/v1752714398/personajes/personaje_1009.jpg"
+        imagen: "https://ik.imagekit.io/mb7t05tbw/Fondos/personaje_603%20(1).jpg"
       },
       ...universoCelesteItems
     ]
@@ -206,71 +206,51 @@ await AsyncStorage.setItem("ultimoCreado", idpersonaje.toString());
 
 
     const componentesManual = [
-    { id: 'objetosMagicos', nombre: 'Tesoros del universo', imagen:"https://res.cloudinary.com/dzul1hatw/image/upload/v1753555060/tesoros_mmmtau.jpg"  },
-    { id: 'neotecnia', nombre: 'Neotecnia', imagen:"https://res.cloudinary.com/dzul1hatw/image/upload/v1753555392/neotecnia_yliqxe.jpg" },
-    { id: 'herbolaria', nombre: 'Herbolaria', imagen: "https://res.cloudinary.com/dzul1hatw/image/upload/v1753555998/herbolaria_tnhxjw.jpg" },
-  ];
+    { id: 'objetosMagicos', nombre: 'Tesoros del universo', imagen:"https://ik.imagekit.io/mb7t05tbw/Fondos/unnamed%20(14).jpg"  },
+    { id: 'neotecnia', nombre: 'Neotecnia', imagen:"https://ik.imagekit.io/mb7t05tbw/Fondos/unnamed%20(15).jpg" },
+    { id: 'herbolaria', nombre: 'Herbolaria', imagen: "https://ik.imagekit.io/mb7t05tbw/Fondos/unnamed%20(16).jpg"}]
 
+
+const sonidoSeleccion = useAudioPlayer(
+  require('../assets/seleccionB.mp3')
+);
 
 const reproducirSonidoSeleccion = async () => {
-  const { sound } = await Audio.Sound.createAsync(
-    require('../assets/seleccionB.mp3')
-  );
-
-  await sound.playAsync();
-
-  sound.setOnPlaybackStatusUpdate((status) => {
-    if (status.didJustFinish) {
-      sound.unloadAsync(); // 🔥 liberar
-    }
-  });
+  try {
+    await sonidoSeleccion.seekTo(0);
+    sonidoSeleccion.play();
+  } catch (error) {
+    console.log("Error reproduciendo sonido:", error);
+  }
 };
 
+const sonidoLlegada = useAudioPlayer(
+  require('../assets/llegadaJapo.mp3')
+);
 
- useEffect(() => {
-  let sound;
-
-  const playSound = async () => {
+useEffect(() => {
+  const reproducirLlegada = async () => {
     try {
-      await Audio.setAudioModeAsync({
-        playsInSilentModeIOS: true,
+      await setAudioModeAsync({
+        playsInSilentMode: true,
       });
 
-      const { sound: sonido } = await Audio.Sound.createAsync(
-        require('../assets/llegadaJapo.mp3'),
-        {volume: 0.05 } // 🔥 música en loop
-      );
+      sonidoLlegada.volume = 0.05;
+      sonidoLlegada.play();
 
-      sound = sonido;
-      await sound.playAsync();
     } catch (error) {
       console.log("Error reproduciendo sonido:", error);
     }
   };
 
-  playSound();
+  reproducirLlegada();
 
   return () => {
-    if (sound) {
-      sound.unloadAsync();
-    }
+    sonidoLlegada.pause();
   };
 }, []);
-//Marmolado violeta
-//const fondoUrl = "https://i.pinimg.com/736x/9e/22/12/9e2212d6518fd97e391dc48b98957da9.jpg"; // 🔹 URL del fondo
 
-//const fondoUrl = "https://i.pinimg.com/1200x/ac/b4/9b/acb49b0646778e43ce2f54b17943c8fa.jpg"; 
-  
-//PETALOS
-//const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/300b0a177654b700a1719b9f8ee53331_lp1nb2.jpg"; 
-
-//const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/66335927e6d593b71f4ececcb5d6a503_xp8zim.jpg"; 
-  
-
-//const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761596480/3c5776803bd188a000c4a709bfa5cc73_f93fra.jpg"; 
-
-//este va
-const fondoUrl = "https://res.cloudinary.com/dzul1hatw/image/upload/v1761594578/f9f44f13d3e40198f916d1f7db44559e_jrkvux.jpg"; 
+const fondoUrl = "https://ik.imagekit.io/mb7t05tbw/Fondos/descarga%20(1).avif"; 
 
 
 return (
@@ -647,9 +627,13 @@ card: {
 },
 
 imagen: {
-  ...StyleSheet.absoluteFillObject, // la imagen ocupa todo el card
-  width: null,
-  height: null,
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  width: 120,
+  height: 160,
   resizeMode: 'cover',
 },
 
